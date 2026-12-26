@@ -1,0 +1,2 @@
+/*
+  Content-Security-Policy: script-src 'self' https://givebutter.com https://*.givebutter.com
