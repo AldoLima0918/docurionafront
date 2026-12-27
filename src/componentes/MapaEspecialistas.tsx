@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { MAPA, PAISES_MAPA } from "@/config/mapa";
-import { bandera, codigoPais } from "@/config/paises";
+import { bandera, codigoPais, nombrePais } from "@/config/paises";
 import { urlArchivo, type Miembro } from "@/lib/api";
 import { iniciales } from "@/lib/formato";
+import { t } from "@/lib/idioma";
 
 type Grupo = { clave: string; pais: string; miembros: Miembro[]; punto: [number, number] | null };
 
@@ -24,7 +25,7 @@ function Ficha({ g, alSur, activo, activar }: { g: Grupo; alSur: boolean; activo
   return (
     <li data-pais={g.clave} onPointerEnter={() => activar(g.clave)} onPointerLeave={() => activar(null)}
       className={`rounded-xl border px-3.5 py-2.5 transition-colors ${alSur ? "lg:mt-auto" : ""} ${activo ? "border-white bg-white/20" : "border-white/20 bg-white/8"}`}>
-      <h3 className="flex items-center gap-2 text-lg">{imagen && <img src={imagen} alt="" width={96} height={64} className="h-4 w-6 rounded-[3px] object-cover" />}{g.pais}</h3>
+      <h3 className="flex items-center gap-2 text-lg">{imagen && <img src={imagen} alt="" width={96} height={64} className="h-4 w-6 rounded-[3px] object-cover" />}{nombrePais(g.pais)}</h3>
       <ul className="mt-1.5 space-y-1.5">
         {g.miembros.map((m) => (
           <li key={m.id} className="flex items-center gap-2.5 text-base">
@@ -92,7 +93,7 @@ export function MapaEspecialistas({ miembros }: { miembros: Miembro[] }) {
           ))}
         </svg>
         <div className="relative mx-auto w-full max-w-72 max-lg:mb-5 lg:order-2 lg:max-w-none lg:self-center">
-          <svg ref={mapa} viewBox={`0 0 ${MAPA.ancho} ${MAPA.alto}`} role="img" aria-label="Mapa de América con los países de los especialistas" className="block w-full overflow-visible">
+          <svg ref={mapa} viewBox={`0 0 ${MAPA.ancho} ${MAPA.alto}`} role="img" aria-label={t("Mapa de América con los países de los especialistas")} className="block w-full overflow-visible">
             {PAISES_MAPA.map((p) => {
               const g = enMapa.find((x) => x.clave === p.codigo);
               return <path key={p.codigo} d={p.d} strokeWidth="1" onPointerEnter={g && (() => setActivo(p.codigo))} onPointerLeave={g && (() => setActivo(null))}

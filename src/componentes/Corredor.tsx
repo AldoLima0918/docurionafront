@@ -64,7 +64,7 @@ function Pierna({ lado }: { lado: "cerca" | "lejos" }) {
   );
 }
 
-function Brazo({ lado }: { lado: "cerca" | "lejos" }) {
+function Brazo({ lado, pesas }: { lado: "cerca" | "lejos"; pesas?: boolean }) {
   return (
     <g transform="translate(425 212)">
       <g data-p={`brazo-${lado}`}>
@@ -72,6 +72,7 @@ function Brazo({ lado }: { lado: "cerca" | "lejos" }) {
         <g transform="translate(0 150)"><g data-p={`antebrazo-${lado}`}>
           <path d="M-31 0A31 31 0 0 1 31 0C30 50 22 90 19 140H-19C-22 90-31 50-31 0Z" />
           <ellipse cy="155" rx="29" ry="35" />
+          {pesas && <g data-pesa className="corredor-pesa" transform="translate(0 160)" opacity="0"><path d="M-75-9H75V9H-75Z" /><rect x="-98" y="-46" width="40" height="92" rx="12" /><rect x="58" y="-46" width="40" height="92" rx="12" /></g>}
         </g></g>
       </g>
     </g>
@@ -81,15 +82,15 @@ function Brazo({ lado }: { lado: "cerca" | "lejos" }) {
 const BURBUJAS = [[190, 230, 33], [118, 355, 76], [300, 365, 55], [35, 468, 33], [180, 495, 45], [73, 588, 61], [220, 615, 34], [140, 700, 40], [250, 770, 33]];
 
 /** La persona del logotipo, con piernas y brazos articulados y el corazón latiendo. */
-export function Corredor({ ref, className, style }: { ref: Ref<SVGSVGElement>; className: string; style?: CSSProperties }) {
+export function Corredor({ ref, className, style, pesas }: { ref: Ref<SVGSVGElement>; className: string; /** Agrega mancuernas ocultas en las manos. */ pesas?: boolean; style?: CSSProperties }) {
   return (
     <svg ref={ref} viewBox={`0 0 ${ANCHO} 900`} className={`corredor overflow-visible ${className}`} style={style} fill="currentColor">
       <g opacity=".28">{BURBUJAS.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />)}</g>
       <g className="corredor-lejos"><Pierna lado="lejos" /></g>
       <g data-p="tronco">
-        <g className="corredor-lejos"><Brazo lado="lejos" /></g>
+        <g className="corredor-lejos"><Brazo lado="lejos" pesas={pesas} /></g>
         <path d="M520 3C575 8 606 22 605 50C608 110 596 176 555 178C540 178 530 172 526 168L520 193C545 220 553 250 546 290C538 345 498 400 480 450C478 490 484 520 482 560C478 600 430 618 385 618C335 618 292 600 292 550C288 460 318 380 352 270C362 235 366 165 425 166H452C472 164 478 150 481 133C468 120 461 105 461 85C460 40 480 3 520 3Z" />
-        <Brazo lado="cerca" />
+        <Brazo lado="cerca" pesas={pesas} />
         <g transform="translate(470 285)"><path className="corredor-corazon" d="M0 52C-32 26-56 4-56-22C-56-44-40-56-25-56C-13-56-4-49 0-39C4-49 13-56 25-56C40-56 56-44 56-22C56 4 32 26 0 52Z" /></g>
       </g>
       <Pierna lado="cerca" />

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Estructura } from "@/componentes/Estructura";
 import { Cargando, NoEncontrada } from "@/componentes/comunes";
 import { ErrorApi } from "@/lib/api";
+import { cargarTextosPanel, prefijo } from "@/lib/idioma";
 import Inicio from "@/paginas/Inicio";
 import Consejo from "@/paginas/Consejo";
 import Formacion from "@/paginas/Formacion";
@@ -16,7 +17,7 @@ import Articulos, { ArticuloDetalle } from "@/paginas/Articulos";
 import Calendario, { EventoDetalle } from "@/paginas/Calendario";
 import Contacto from "@/paginas/Contacto";
 // El panel solo lo usa el Consejo: no se descarga en las visitas públicas.
-const Panel = lazy(() => import("@/panel/Panel"));
+const Panel = lazy(async () => { await cargarTextosPanel(); return import("@/panel/Panel"); });
 
 const cliente = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, retry: (n, e) => n < 2 && !(e instanceof ErrorApi && e.estado >= 400 && e.estado < 500) } },
@@ -31,7 +32,7 @@ function SubirAlNavegar() {
 export default function App() {
   return (
     <QueryClientProvider client={cliente}>
-      <BrowserRouter>
+      <BrowserRouter basename={prefijo || "/"}>
         <SubirAlNavegar />
         <Routes>
           <Route element={<Estructura />}>

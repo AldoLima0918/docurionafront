@@ -1,13 +1,14 @@
 import type { Formacion, Modalidad, TipoFormacion } from "./api";
+import { local, t } from "@/lib/idioma";
 
 export const TIPOS: Record<TipoFormacion, { uno: string; varios: string }> = {
-  curso: { uno: "Curso", varios: "Cursos" },
-  diplomado: { uno: "Diplomado", varios: "Diplomados" },
-  maestria: { uno: "Maestría", varios: "Maestrías" },
+  curso: { uno: t("Curso"), varios: t("Cursos") },
+  diplomado: { uno: t("Diplomado"), varios: t("Diplomados") },
+  maestria: { uno: t("Maestría"), varios: t("Maestrías") },
 };
-export const MODALIDADES: Record<Modalidad, string> = { virtual: "Virtual", presencial: "Presencial", hibrida: "Híbrida" };
+export const MODALIDADES: Record<Modalidad, string> = { virtual: t("Virtual"), presencial: t("Presencial"), hibrida: t("Híbrida") };
 
-const largo = new Intl.DateTimeFormat("es", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const largo = new Intl.DateTimeFormat(local, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export const fechaLarga = (f: string) => largo.format(new Date(`${f}T00:00:00Z`));
 
 export function hoy() {

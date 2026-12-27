@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { urlArchivo, type Album, type Formacion, type Miembro, type Publicacion } from "@/lib/api";
-import { bandera } from "@/config/paises";
+import { bandera, nombrePais } from "@/config/paises";
 import { fechaLarga, iniciales, MODALIDADES, terminado, TIPOS, yaPaso } from "@/lib/formato";
+import { t } from "@/lib/idioma";
 
 export function TarjetaFormacion({ f, nivel: Nivel = "h2" }: { f: Formacion; nivel?: "h2" | "h3" }) {
   const datos = [MODALIDADES[f.modalidad], f.duracion].filter(Boolean).join(" · ");
@@ -15,7 +16,7 @@ export function TarjetaFormacion({ f, nivel: Nivel = "h2" }: { f: Formacion; niv
         <Nivel className="mt-1 text-2xl text-marino"><Link to={`/formacion/${f.slug}`} className="underline-offset-4 after:absolute after:inset-0 group-hover:underline">{f.titulo}</Link></Nivel>
         {f.resumen && <p className="mt-2 line-clamp-3 text-gris">{f.resumen}</p>}
         <p className="mt-auto pt-5 leading-snug">
-          <span className="block font-bold">{terminado(f) ? "Finalizado" : f.fecha_inicio ? `Inicia el ${fechaLarga(f.fecha_inicio)}` : "Fecha por confirmar"}</span>
+          <span className="block font-bold">{terminado(f) ? t("Finalizado") : f.fecha_inicio ? t("Inicia el {0}", fechaLarga(f.fecha_inicio)) : t("Fecha por confirmar")}</span>
           <span className="text-gris">{datos}</span>
         </p>
       </div>
@@ -24,8 +25,8 @@ export function TarjetaFormacion({ f, nivel: Nivel = "h2" }: { f: Formacion; niv
 }
 
 export function metaPublicacion(p: Publicacion) {
-  if (p.tipo === "webinar") return p.fecha_evento ? `Webinar ${yaPaso(p.fecha_evento) ? "realizado el" : "el"} ${fechaLarga(p.fecha_evento)}` : "Webinar";
-  return [p.tipo === "noticia" ? "Noticia" : "Editorial", p.autor, fechaLarga(p.fecha)].filter(Boolean).join(" · ");
+  if (p.tipo === "webinar") return p.fecha_evento ? t(yaPaso(p.fecha_evento) ? "Webinar realizado el {0}" : "Webinar el {0}", fechaLarga(p.fecha_evento)) : t("Webinar");
+  return [p.tipo === "noticia" ? t("Noticia") : t("Editorial"), p.autor, fechaLarga(p.fecha)].filter(Boolean).join(" · ");
 }
 
 export function FilaPublicacion({ p, nivel: Nivel = "h2" }: { p: Publicacion; nivel?: "h2" | "h3" }) {
@@ -35,7 +36,7 @@ export function FilaPublicacion({ p, nivel: Nivel = "h2" }: { p: Publicacion; ni
       <div>
         <p className="text-gris">{metaPublicacion(p)}</p>
         <Nivel className="mt-1 text-2xl text-marino"><Link to={`/publicaciones/${p.slug}`} className="underline-offset-4 after:absolute after:inset-0 group-hover:underline">{p.titulo}</Link></Nivel>
-        <p className="mt-2 line-clamp-2 max-w-2xl">{p.resumen}</p>
+        {p.resumen && <p className="mt-2 line-clamp-2 max-w-2xl">{p.resumen}</p>}
       </div>
     </article>
   );
@@ -46,7 +47,7 @@ export function TarjetaAlbum({ a, nivel: Nivel = "h2" }: { a: Album; nivel?: "h2
     <article className="group relative">
       {a.fotos[0] && <div className="overflow-hidden rounded-2xl"><img src={urlArchivo(a.fotos[0].id_imagen)} alt="" loading="lazy" className="acerca aspect-[4/3] w-full object-cover" /></div>}
       <Nivel className="mt-4 text-2xl text-marino"><Link to={`/galeria/${a.slug}`} className="underline-offset-4 after:absolute after:inset-0 group-hover:underline">{a.titulo}</Link></Nivel>
-      <p className="mt-1 text-gris">{fechaLarga(a.fecha)} · {a.fotos.length} {a.fotos.length === 1 ? "foto" : "fotos"}</p>
+      <p className="mt-1 text-gris">{fechaLarga(a.fecha)} · {t(a.fotos.length === 1 ? "{0} foto" : "{0} fotos", a.fotos.length)}</p>
     </article>
   );
 }
@@ -69,7 +70,7 @@ export function FichaMiembro({ m, nivel: Nivel = "h3", claro }: { m: Miembro; ni
       </div>
       <div>
         <Nivel className={`font-titulo text-xl font-semibold leading-tight ${claro ? "text-white" : "text-marino"}`}>{m.nombre}</Nivel>
-        <p className={claro ? "text-white/80" : "text-gris"}>{m.directiva ? `${m.cargo}, ${m.pais}` : m.pais}</p>
+        <p className={claro ? "text-white/80" : "text-gris"}>{[m.directiva && m.cargo, nombrePais(m.pais)].filter(Boolean).join(", ")}</p>
       </div>
     </div>
   );

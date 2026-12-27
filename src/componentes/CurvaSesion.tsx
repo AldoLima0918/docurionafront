@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { ANCHO, CADERA, Corredor, posar } from "./Corredor";
+import { t } from "@/lib/idioma";
 
 /** Perfil de una sesión de ejercicio: calentamiento, intervalos y vuelta a la calma. x e y van de 0 a 1. */
 const PICOS = [0.32, 0.45, 0.58, 0.71];
@@ -14,9 +15,9 @@ function altura(x: number) {
 }
 
 const FASES = [
-  { x: 0.13, texto: "Calentamiento" },
-  { x: 0.515, texto: "Intervalos" },
-  { x: 0.88, texto: "Vuelta a la calma" },
+  { x: 0.13, texto: t("Calentamiento") },
+  { x: 0.515, texto: t("Intervalos") },
+  { x: 0.88, texto: t("Vuelta a la calma") },
 ];
 
 const N = 240;

@@ -10,7 +10,8 @@ import { Etiquetas } from "./Etiquetas";
 import { Fotos, Pares } from "./listas";
 import { useCambiosPendientes } from "./cambios";
 import type { Campo, Seccion } from "./secciones";
-import { Aviso, CabeceraPanel, entrada, icono, tarjeta, ZonaArchivos } from "./ui";
+import { Aviso, CabeceraPanel, EnlaceTraducciones, entrada, EscribeEnEspanol, icono, tarjeta, ZonaArchivos } from "./ui";
+import { t } from "@/lib/idioma";
 
 type Datos = Record<string, unknown>;
 
@@ -21,8 +22,8 @@ function Subida({ id, campo, valor, cambiar }: { id: string; campo: Campo; valor
   const subir = async ([f]: File[]) => {
     if (!f) return;
     setError("");
-    if (pdf && f.type !== "application/pdf") return setError("Elige un archivo PDF.");
-    if (!pdf && !f.type.startsWith("image/")) return setError("Elige una imagen.");
+    if (pdf && f.type !== "application/pdf") return setError(t("Elige un archivo PDF."));
+    if (!pdf && !f.type.startsWith("image/")) return setError(t("Elige una imagen."));
     setOcupado(true);
     try { cambiar((await admin.subir(f)).id); }
     catch (e) { setError((e as Error).message); }
@@ -32,12 +33,12 @@ function Subida({ id, campo, valor, cambiar }: { id: string; campo: Campo; valor
     <div className="space-y-3">
       {valor && (
         <div className={pdf ? "flex items-center justify-between gap-2 rounded-xl bg-bruma pl-4" : "relative"}>
-          {pdf ? <a href={urlArchivo(valor)} target="_blank" rel="noopener noreferrer" className="enlace inline-flex items-center gap-2"><FileText className="size-5" aria-hidden="true" />Ver el PDF</a>
-            : <img src={urlArchivo(valor)} alt="Imagen actual" className="max-h-72 w-full rounded-xl bg-bruma object-contain" />}
-          <button type="button" className={`${icono} hover:text-red-700 ${pdf ? "" : "absolute right-2 top-2 bg-white shadow-sm"}`} aria-label={pdf ? "Quitar el PDF" : "Quitar la imagen"} title="Quitar" onClick={() => cambiar(null)}><Trash2 className="size-5" /></button>
+          {pdf ? <a href={urlArchivo(valor)} target="_blank" rel="noopener noreferrer" className="enlace inline-flex items-center gap-2"><FileText className="size-5" aria-hidden="true" />{t("Ver el PDF")}</a>
+            : <img src={urlArchivo(valor)} alt={t("Imagen actual")} className="max-h-72 w-full rounded-xl bg-bruma object-contain" />}
+          <button type="button" className={`${icono} hover:text-red-700 ${pdf ? "" : "absolute right-2 top-2 bg-white shadow-sm"}`} aria-label={pdf ? t("Quitar el PDF") : t("Quitar la imagen")} title={t("Quitar")} onClick={() => cambiar(null)}><Trash2 className="size-5" /></button>
         </div>
       )}
-      <ZonaArchivos id={id} acepta={pdf ? "application/pdf" : "image/*"} ocupado={ocupado} recibir={subir} texto={ocupado ? "Subiendo…" : `${valor ? "Cambiar" : "Subir"} ${pdf ? "PDF" : "imagen"}`} />
+      <ZonaArchivos id={id} acepta={pdf ? "application/pdf" : "image/*"} ocupado={ocupado} recibir={subir} texto={ocupado ? t("Subiendo…") : pdf ? (valor ? t("Cambiar PDF") : t("Subir PDF")) : valor ? t("Cambiar imagen") : t("Subir imagen")} />
       {error && <p role="alert" className="text-red-700">{error}</p>}
     </div>
   );
@@ -51,7 +52,7 @@ export function CampoFormulario({ campo, valor, cambiar }: { campo: Campo; valor
   if (campo.tipo === "logico") {
     return <label className="flex min-h-12 items-center gap-3 self-center font-bold"><input type="checkbox" className="size-5 accent-siac" checked={valor === true} onChange={(e) => cambiar(e.target.checked)} />{campo.etiqueta}</label>;
   } else if (campo.tipo === "opcion") {
-    control = <select {...comun} value={texto} onChange={(e) => cambiar(e.target.value)}>{campo.opciones!.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>;
+    control = <select {...comun} value={texto} onChange={(e) => cambiar(e.target.value)}>{campo.opciones!.map(([v, nombre]) => <option key={v} value={v}>{nombre}</option>)}</select>;
   } else if (campo.tipo === "parrafo") {
     control = <textarea {...comun} rows={campo.filas ?? 3} maxLength={campo.max} value={texto} onChange={(e) => cambiar(e.target.value)} />;
   } else if (campo.tipo === "lineas") {
@@ -75,7 +76,7 @@ export function CampoFormulario({ campo, valor, cambiar }: { campo: Campo; valor
   }
   return (
     <div className={campo.ancho ? "sm:col-span-2" : ""}>
-      <label id={`${id}-e`} htmlFor={["contenido", "pares", "bloques"].includes(campo.tipo) ? undefined : id} className="mb-1.5 block font-bold">{campo.etiqueta}{campo.obligatorio && <span className="font-normal text-gris"> (obligatorio)</span>}</label>
+      <label id={`${id}-e`} htmlFor={["contenido", "pares", "bloques"].includes(campo.tipo) ? undefined : id} className="mb-1.5 block font-bold">{campo.etiqueta}{campo.obligatorio && <span className="font-normal text-gris">{" "}{t("(obligatorio)")}</span>}</label>
       {control}
       {campo.ayuda && <p id={`${id}-a`} className="mt-1.5 text-base text-gris">{campo.ayuda}</p>}
     </div>
@@ -102,7 +103,7 @@ function Cuerpo({ seccion, id, inicial }: { seccion: Seccion; id: string | null;
     try {
       await admin.guardar(seccion.ruta, id, { ...visibles, ...(seccion.publica && { publicado: accion === "publicar" }) });
       await consultas.invalidateQueries();
-      navegar(lista, { state: { aviso: seccion.publica ? (accion === "publicar" ? "Publicado en el sitio." : "Guardado como borrador. No se ve en el sitio.") : "Cambios guardados." } });
+      navegar(lista, { state: { aviso: seccion.publica ? (accion === "publicar" ? t("Publicado en el sitio.") : t("Guardado como borrador. No se ve en el sitio.")) : t("Cambios guardados.") } });
     } catch (err) {
       setError((err as Error).message);
       setGuardando(false);
@@ -122,9 +123,9 @@ function Cuerpo({ seccion, id, inicial }: { seccion: Seccion; id: string | null;
       <div className={`${tarjeta} sticky bottom-3 z-20 mt-6 space-y-3 p-3 shadow-lg sm:px-5`}>
         {error && <Aviso tipo="mal">{error}</Aviso>}
         <div className="flex flex-wrap gap-3">
-          <button className="boton boton-siac" value="publicar" disabled={guardando}>{guardando ? "Guardando…" : !seccion.publica ? "Guardar" : publicado ? "Guardar cambios" : "Publicar"}</button>
-          {seccion.publica && <button className="boton boton-linea" value="borrador" disabled={guardando}>{publicado ? "Retirar del sitio" : "Guardar borrador"}</button>}
-          <Link to={lista} className="boton text-gris hover:text-marino">Cancelar</Link>
+          <button className="boton boton-siac" value="publicar" disabled={guardando}>{guardando ? t("Guardando…") : !seccion.publica ? t("Guardar") : publicado ? t("Guardar cambios") : t("Publicar")}</button>
+          {seccion.publica && <button className="boton boton-linea" value="borrador" disabled={guardando}>{publicado ? t("Retirar del sitio") : t("Guardar borrador")}</button>}
+          <Link to={lista} className="boton text-gris hover:text-marino">{t("Cancelar")}</Link>
         </div>
       </div>
     </form>
@@ -138,11 +139,12 @@ export function Formulario({ seccion }: { seccion: Seccion }) {
   // «Consultas» abre el formulario con la pregunta ya escrita.
   const previo = (useLocation().state as { inicial?: Datos } | null)?.inicial;
   const nuevo: Datos = { ...Object.fromEntries(seccion.campos.map((c) => [c.nombre, c.inicial ?? (["texto", "parrafo", "contenido"].includes(c.tipo) ? "" : null)])), ...previo };
-  const titulo = id ? `Editar ${seccion.singular}` : seccion.nuevo;
+  const titulo = id ? t("Editar {0}", seccion.singular) : seccion.nuevo;
   return (
     <>
       <Link to={`/panel/${seccion.ruta}`} className="mb-2 inline-flex min-h-11 items-center gap-2 font-bold text-marino hover:underline"><ArrowLeft className="size-5" aria-hidden="true" />{seccion.titulo}</Link>
-      <CabeceraPanel titulo={titulo} />
+      <CabeceraPanel titulo={titulo}>{id && <EnlaceTraducciones ruta={seccion.ruta} id={id} />}</CabeceraPanel>
+      <EscribeEnEspanol />
       {!id ? <Cuerpo key="nuevo" seccion={seccion} id={null} inicial={nuevo} />
         : error ? <Fallo error={error} reintentar={refetch} />
         : !data || isFetching ? <Cargando />

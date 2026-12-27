@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { contenidoParaVer, ErrorApi } from "@/lib/api";
 import { BordeCurva } from "./CurvaSesion";
 import { NOMBRE } from "@/config/consejo";
+import { t } from "@/lib/idioma";
 
 export function Titulo({ children }: { children?: string }) {
   return <title>{children ? `${children} · ${NOMBRE}` : `${NOMBRE} · SIAC`}</title>;
@@ -40,30 +41,31 @@ export function Prosa({ html }: { html: string }) {
     const ruta = a?.getAttribute("href") ?? "";
     if (!ruta.startsWith("/") || a?.target || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
-    navegar(ruta);
+    // Un enlace guardado desde el sitio en otro idioma lleva a la misma página en el actual.
+    navegar(ruta.replace(/^\/(?:en|pt)(?=\/|$)/, "") || "/");
   };
   return <div className="prosa" onClick={abrir} dangerouslySetInnerHTML={{ __html: contenidoParaVer(html) }} />;
 }
 
 export function Cargando() {
-  return <p role="status" className="py-16 text-center text-gris">Cargando…</p>;
+  return <p role="status" className="py-16 text-center text-gris">{t("Cargando…")}</p>;
 }
 
 export function Fallo({ error, reintentar }: { error: Error; reintentar?: () => void }) {
   return (
     <div role="alert" className="rounded-lg border border-linea bg-white p-6 text-tinta">
-      <p className="font-bold">No pudimos cargar esta información.</p>
+      <p className="font-bold">{t("No pudimos cargar esta información.")}</p>
       <p className="mt-1 text-gris">{error.message}</p>
-      {reintentar && <button type="button" className="boton boton-linea mt-4" onClick={reintentar}>Volver a intentar</button>}
+      {reintentar && <button type="button" className="boton boton-linea mt-4" onClick={reintentar}>{t("Volver a intentar")}</button>}
     </div>
   );
 }
 
-export function NoEncontrada({ texto = "Esta página no existe o cambió de lugar.", volver = { a: "/", texto: "Ir al inicio" } }) {
+export function NoEncontrada({ texto = t("Esta página no existe o cambió de lugar."), volver = { a: "/", texto: t("Ir al inicio") } }) {
   return (
     <div className="caja seccion">
-      <Titulo>Página no encontrada</Titulo>
-      <h1 className="titulo-2 text-marino">No encontramos lo que buscas</h1>
+      <Titulo>{t("Página no encontrada")}</Titulo>
+      <h1 className="titulo-2 text-marino">{t("No encontramos lo que buscas")}</h1>
       <p className="mt-3 text-gris">{texto}</p>
       <Link to={volver.a} className="boton boton-siac mt-6">{volver.texto}</Link>
     </div>
@@ -73,7 +75,7 @@ export function NoEncontrada({ texto = "Esta página no existe o cambió de luga
 /** Estados de una página de detalle. */
 export function EstadoDetalle({ error, reintentar, volver }: { error: Error | null; reintentar: () => void; volver: { a: string; texto: string } }) {
   if (!error) return <Cargando />;
-  if (error instanceof ErrorApi && error.estado === 404) return <NoEncontrada texto="Es posible que se haya retirado." volver={volver} />;
+  if (error instanceof ErrorApi && error.estado === 404) return <NoEncontrada texto={t("Es posible que se haya retirado.")} volver={volver} />;
   return <div className="caja seccion"><Fallo error={error} reintentar={reintentar} /></div>;
 }
 

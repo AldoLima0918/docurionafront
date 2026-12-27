@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { bandera } from "@/config/paises";
+import { bandera, nombrePais } from "@/config/paises";
 import { urlArchivo, type Bloque, type Elemento } from "@/lib/api";
 import { iniciales } from "@/lib/formato";
 import { Enlazado, Prosa } from "./comunes";
 import { ArticulosDeTema, Consejos } from "./siac";
+import { t } from "@/lib/idioma";
 
 function Pais({ nombre }: { nombre: string }) {
   if (!nombre) return null;
   const imagen = bandera(nombre);
-  return <span className="inline-flex items-center gap-2">{imagen && <img src={imagen} alt="" width={96} height={64} className="h-4 w-6 rounded-[2px] object-cover ring-1 ring-tinta/10" />}{nombre}</span>;
+  return <span className="inline-flex items-center gap-2">{imagen && <img src={imagen} alt="" width={96} height={64} className="h-4 w-6 rounded-[2px] object-cover ring-1 ring-tinta/10" />}{nombrePais(nombre)}</span>;
 }
 
 function Linea({ items }: { items: Elemento[] }) {
@@ -92,7 +93,7 @@ function Tarjetas({ items, titulo }: { items: Elemento[]; titulo: string }) {
           </li>
         ))}
       </ul>
-      {!todas && items.length > PRIMERAS && <button type="button" className="boton boton-linea mt-8" aria-label={`Ver los ${items.length} elementos${titulo && ` de ${titulo}`}`} onClick={() => setTodas(true)}>Ver los {items.length}</button>}
+      {!todas && items.length > PRIMERAS && <button type="button" className="boton boton-linea mt-8" aria-label={titulo ? t("Ver los {0} elementos de {1}", items.length, titulo) : t("Ver los {0} elementos", items.length)} onClick={() => setTodas(true)}>{t("Ver los {0}", items.length)}</button>}
     </>
   );
 }
@@ -110,7 +111,7 @@ function Videos({ items }: { items: Elemento[] }) {
             {id && <iframe src={`https://www.youtube-nocookie.com/embed/${id}`} title={x.titulo} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" className="aspect-video w-full rounded-xl bg-marino-hondo" />}
             {podcast && <iframe src={`https://open.spotify.com/embed/episode/${podcast}`} title={x.titulo} loading="lazy" allow="encrypted-media; fullscreen" className="h-[152px] w-full rounded-xl" />}
             <h3 className="mt-3 text-xl text-marino">{x.titulo}</h3>
-            {!id && !podcast && x.url && <Enlazado url={x.url} className="enlace mt-1 inline-flex items-center gap-1">Abrir<ArrowUpRight className="size-4" aria-hidden="true" /></Enlazado>}
+            {!id && !podcast && x.url && <Enlazado url={x.url} className="enlace mt-1 inline-flex items-center gap-1">{t("Abrir")}<ArrowUpRight className="size-4" aria-hidden="true" /></Enlazado>}
           </li>
         );
       })}

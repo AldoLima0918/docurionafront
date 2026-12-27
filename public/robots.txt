@@ -1,2 +1,4 @@
 User-agent: *
 Disallow: /panel
+Disallow: /en/panel
+Disallow: /pt/panel

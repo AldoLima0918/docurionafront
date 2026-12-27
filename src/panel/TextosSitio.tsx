@@ -2,11 +2,12 @@ import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Cargando, Fallo } from "@/componentes/comunes";
 import { SITIO_INICIAL } from "@/config/consejo";
-import { admin, publica } from "@/lib/api";
+import { admin } from "@/lib/api";
 import { CampoFormulario } from "./Formulario";
 import { useCambiosPendientes } from "./cambios";
 import { CAMPOS_SITIO } from "./secciones";
-import { Aviso, CabeceraPanel, tarjeta } from "./ui";
+import { Aviso, CabeceraPanel, EnlaceTraducciones, EscribeEnEspanol, tarjeta } from "./ui";
+import { t } from "@/lib/idioma";
 
 function Cuerpo({ inicial }: { inicial: Record<string, unknown> }) {
   const [datos, setDatos] = useState(inicial);
@@ -40,18 +41,19 @@ function Cuerpo({ inicial }: { inicial: Record<string, unknown> }) {
       ))}
       <div className={`${tarjeta} sticky bottom-3 z-20 flex flex-wrap items-center gap-4 p-3 shadow-lg sm:px-5`}>
         {error && <div className="w-full"><Aviso tipo="mal">{error}</Aviso></div>}
-        <button className="boton boton-siac" disabled={guardando}>{guardando ? "Guardando…" : "Guardar cambios"}</button>
-        {listo && <p role="status" className="font-bold text-siac-hondo">Cambios guardados. Ya se ven en el sitio.</p>}
+        <button className="boton boton-siac" disabled={guardando}>{guardando ? t("Guardando…") : t("Guardar cambios")}</button>
+        {listo && <p role="status" className="font-bold text-siac-hondo">{t("Cambios guardados. Ya se ven en el sitio.")}</p>}
       </div>
     </form>
   );
 }
 
 export function TextosSitio() {
-  const { data, error, refetch, isFetching } = useQuery({ queryKey: ["admin", "sitio"], queryFn: publica.sitio, staleTime: 0, gcTime: 0, refetchOnWindowFocus: false, refetchOnReconnect: false });
+  const { data, error, refetch, isFetching } = useQuery({ queryKey: ["admin", "sitio"], queryFn: admin.sitio, staleTime: 0, gcTime: 0, refetchOnWindowFocus: false, refetchOnReconnect: false });
   return (
     <>
-      <CabeceraPanel titulo="Textos del sitio" texto="Portada, presentación del Consejo y datos de contacto." />
+      <CabeceraPanel titulo={t("Textos del sitio")} texto={t("Portada, presentación del Consejo y datos de contacto.")}><EnlaceTraducciones ruta="sitio" id="1" /></CabeceraPanel>
+      <EscribeEnEspanol />
       {error ? <Fallo error={error} reintentar={refetch} /> : !data || isFetching ? <Cargando /> : <Cuerpo inicial={{ ...SITIO_INICIAL, ...data }} />}
     </>
   );

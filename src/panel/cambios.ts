@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { t } from "@/lib/idioma";
 
 let pendientes = false;
 
@@ -12,4 +13,4 @@ export function useCambiosPendientes(hay: boolean) {
     return () => { pendientes = false; window.removeEventListener("beforeunload", avisar); };
   }, [hay]);
 }
-export const puedeSalir = () => !pendientes || window.confirm("Hay cambios sin guardar. ¿Salir de todos modos?");
+export const puedeSalir = () => !pendientes || window.confirm(t("Hay cambios sin guardar. ¿Salir de todos modos?"));

@@ -7,6 +7,7 @@ import { admin, urlArchivo, type Foto, type Registro } from "@/lib/api";
 import { iniciales, sinTildes } from "@/lib/formato";
 import type { Seccion } from "./secciones";
 import { Aviso, CabeceraPanel, entrada, Estado, icono, tarjeta } from "./ui";
+import { prefijo, t } from "@/lib/idioma";
 
 function Miniatura({ seccion, d }: { seccion: Seccion; d: Registro }) {
   const imagen = (d.id_imagen ?? (d.fotos as Foto[] | undefined)?.[0]?.id_imagen) as string | undefined;
@@ -24,7 +25,7 @@ export function Lista({ seccion }: { seccion: Seccion }) {
   const [aBorrar, setABorrar] = useState<Registro | null>(null);
   const [falla, setFalla] = useState("");
   const [busqueda, setBusqueda] = useState("");
-  const [grupo, setGrupo] = useState("Todos");
+  const [grupo, setGrupo] = useState(t("Todos"));
   const [tope, setTope] = useState(POR_VEZ);
 
   const eliminar = async () => {
@@ -36,7 +37,7 @@ export function Lista({ seccion }: { seccion: Seccion }) {
     } catch (e) { setFalla((e as Error).message); }
   };
   const filas = data ?? [];
-  const grupos = [{ texto: "Todos", es: () => true }, ...seccion.grupos, ...(seccion.publica ? [{ texto: "Borradores", es: (d: Registro) => !d.publicado }] : [])]
+  const grupos = [{ texto: t("Todos"), es: () => true }, ...seccion.grupos, ...(seccion.publica ? [{ texto: t("Borradores"), es: (d: Registro) => !d.publicado }] : [])]
     .map((g) => ({ ...g, total: filas.filter(g.es).length }));
   const activo = grupos.find((g) => g.texto === grupo) ?? grupos[0];
   const buscado = sinTildes(busqueda.trim());
@@ -49,21 +50,21 @@ export function Lista({ seccion }: { seccion: Seccion }) {
       {isPending ? <Cargando /> : error && !data ? <Fallo error={error} reintentar={refetch} /> : filas.length === 0 ? (
         <div className={`${tarjeta} px-6 py-14 text-center`}>
           <seccion.Icono className="mx-auto size-9 text-marino" aria-hidden="true" />
-          <p className="mt-3 text-gris">Todavía no hay contenido en esta sección.</p>
+          <p className="mt-3 text-gris">{t("Todavía no hay contenido en esta sección.")}</p>
         </div>
       ) : (
         <>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div role="group" aria-label="Mostrar" className="flex flex-wrap gap-2">
+            <div role="group" aria-label={t("Mostrar")} className="flex flex-wrap gap-2">
               {grupos.map((g) => (
                 <button key={g.texto} type="button" aria-pressed={g === activo} onClick={() => setGrupo(g.texto)} className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3.5 font-medium transition-colors ${g === activo ? "border-marino bg-marino text-white" : "border-linea bg-white text-marino hover:border-marino"}`}>
                   {g.texto}<span className={`text-base ${g === activo ? "text-celeste" : "text-gris"}`}>{g.total}</span>
                 </button>
               ))}
             </div>
-            <label className="relative w-full sm:w-72"><span className="sr-only">Buscar</span><Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-gris" aria-hidden="true" /><input type="search" placeholder="Buscar" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} className={`${entrada} pl-11`} /></label>
+            <label className="relative w-full sm:w-72"><span className="sr-only">{t("Buscar")}</span><Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-gris" aria-hidden="true" /><input type="search" placeholder={t("Buscar")} value={busqueda} onChange={(e) => setBusqueda(e.target.value)} className={`${entrada} pl-11`} /></label>
           </div>
-          {visibles.length === 0 ? <p role="status" className={`${tarjeta} px-6 py-12 text-center text-gris`}>Nada coincide con lo que buscas.</p> : (
+          {visibles.length === 0 ? <p role="status" className={`${tarjeta} px-6 py-12 text-center text-gris`}>{t("Nada coincide con lo que buscas.")}</p> : (
             <ul className={`${tarjeta} divide-y divide-linea overflow-hidden`}>
               {visibles.slice(0, tope).map((d) => {
                 const nombre = String(d[seccion.principal]);
@@ -77,9 +78,9 @@ export function Lista({ seccion }: { seccion: Seccion }) {
                     <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
                       {seccion.publica ? <Estado publicado={d.publicado === true} /> : <span />}
                       <div className="flex">
-                        {seccion.publica && d.publicado === true && <a href={`${seccion.publica}/${d.slug}`} target="_blank" rel="noopener noreferrer" className={icono} aria-label={`Ver «${nombre}» en el sitio`} title="Ver en el sitio"><ExternalLink className="size-5" /></a>}
-                        <Link to={String(d.id)} className={icono} aria-label={`Editar «${nombre}»`} title="Editar"><Pencil className="size-5" /></Link>
-                        <button type="button" className={`${icono} hover:bg-red-50 hover:text-red-700`} aria-label={`Eliminar «${nombre}»`} title="Eliminar" onClick={() => { setFalla(""); setABorrar(d); dialogo.current?.showModal(); }}><Trash2 className="size-5" /></button>
+                        {seccion.publica && d.publicado === true && <a href={`${prefijo}${seccion.publica}/${d.slug}`} target="_blank" rel="noopener noreferrer" className={icono} aria-label={t("Ver «{0}» en el sitio", nombre)} title={t("Ver en el sitio")}><ExternalLink className="size-5" /></a>}
+                        <Link to={String(d.id)} className={icono} aria-label={t("Editar «{0}»", nombre)} title={t("Editar")}><Pencil className="size-5" /></Link>
+                        <button type="button" className={`${icono} hover:bg-red-50 hover:text-red-700`} aria-label={t("Eliminar «{0}»", nombre)} title={t("Eliminar")} onClick={() => { setFalla(""); setABorrar(d); dialogo.current?.showModal(); }}><Trash2 className="size-5" /></button>
                       </div>
                     </div>
                   </li>
@@ -87,17 +88,17 @@ export function Lista({ seccion }: { seccion: Seccion }) {
               })}
             </ul>
           )}
-          {visibles.length > tope && <button type="button" className="boton boton-linea mt-5" onClick={() => setTope(tope + POR_VEZ)}>Ver más ({visibles.length - tope} restantes)</button>}
+          {visibles.length > tope && <button type="button" className="boton boton-linea mt-5" onClick={() => setTope(tope + POR_VEZ)}>{t("Ver más ({0} restantes)", visibles.length - tope)}</button>}
         </>
       )}
       <dialog ref={dialogo} aria-labelledby="t-eliminar" className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl p-7 text-tinta backdrop:bg-marino-hondo/60">
-        <h2 id="t-eliminar" className="text-2xl text-marino">¿Eliminar definitivamente?</h2>
+        <h2 id="t-eliminar" className="text-2xl text-marino">{t("¿Eliminar definitivamente?")}</h2>
         <p className="mt-3 font-bold">{aBorrar && String(aBorrar[seccion.principal])}</p>
-        <p className="mt-2">{seccion.publica ? "Dejará de verse en el sitio y no se podrá recuperar. Para ocultarlo, edítalo y guárdalo como borrador." : "No se podrá recuperar."}</p>
+        <p className="mt-2">{seccion.publica ? t("Dejará de verse en el sitio y no se podrá recuperar. Para ocultarlo, edítalo y guárdalo como borrador.") : t("No se podrá recuperar.")}</p>
         {falla && <div className="mt-3"><Aviso tipo="mal">{falla}</Aviso></div>}
         <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" autoFocus className="boton boton-linea" onClick={() => dialogo.current?.close()}>Cancelar</button>
-          <button type="button" className="boton bg-red-700 text-white hover:bg-red-800" onClick={eliminar}>Eliminar</button>
+          <button type="button" autoFocus className="boton boton-linea" onClick={() => dialogo.current?.close()}>{t("Cancelar")}</button>
+          <button type="button" className="boton bg-red-700 text-white hover:bg-red-800" onClick={eliminar}>{t("Eliminar")}</button>
         </div>
       </dialog>
     </>
