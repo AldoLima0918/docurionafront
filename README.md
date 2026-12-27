@@ -1,24 +1,13 @@
-# Pixel Perfect Replica
+# Sitio del Consejo de Rehabilitación Cardíaca · SIAC
 
-Implement exactly the screenshot and nothing else
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/7557b9d1-89cd-4784-8f36-38dc9eb6d515).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+React, Vite y Tailwind. El contenido viene de la API (`docurionaback`).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npm install
+npm run dev      # http://localhost:8080
+npm run build    # genera dist/
 ```
+
+- El panel de administración está en `/panel`: formación, noticias, fotos, directorio, textos del sitio y cuentas.
+- Los textos originales están en `src/config/consejo.ts`; los que se guardan desde el panel los reemplazan.
+- En producción define `VITE_API_URL` antes de compilar (ver `.env.example`) y agrega la dirección del sitio a `FRONTEND_URL` en el servidor.
