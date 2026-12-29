@@ -10,7 +10,7 @@ import { t } from "@/lib/idioma";
 
 const VISTAS = [{ a: "/siac/articulos", texto: t("Artículos y webinars") }, { a: "/siac/calendario", texto: t("Calendario científico") }];
 
-/** Menú de La SIAC, igual en todas sus vistas. */
+/** Menú de SIAC, igual en todas sus vistas. */
 export function MenuSiac() {
   const { data } = useQuery({ queryKey: ["paginas"], queryFn: publica.paginas });
   const { pathname } = useLocation();
@@ -25,9 +25,9 @@ export function MenuSiac() {
     </ul>
   );
   return (
-    <nav aria-label={t("La SIAC")}>
+    <nav aria-label={t("SIAC")}>
       <details ref={menu} className="group rounded-xl border border-linea lg:hidden">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-bold text-marino [&::-webkit-details-marker]:hidden">{t("Más sobre la SIAC")}<ChevronDown className="size-5 transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-bold text-marino [&::-webkit-details-marker]:hidden">{t("Más sobre SIAC")}<ChevronDown className="size-5 transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
         <div className="px-4 pb-4">{lista}</div>
       </details>
       <div className="sticky top-28 hidden lg:block">{lista}</div>

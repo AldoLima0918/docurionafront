@@ -14,7 +14,7 @@ const MENU = [
   { a: "/publicaciones", texto: t("Noticias") },
   { a: "/galeria", texto: t("Galería") },
   { a: "/consejo", texto: t("El Consejo") },
-  { a: "/siac", texto: t("La SIAC") },
+  { a: "/siac", texto: t("SIAC") },
   { a: "/contacto", texto: t("Contacto") },
 ];
 

@@ -17,7 +17,7 @@ export default function Siac() {
     const primera = lista.data.find((x) => x.seccion === "menu");
     return primera ? <Navigate to={`/siac/${primera.slug}`} replace /> : <NoEncontrada />;
   }
-  if (!p) return <EstadoDetalle error={error} reintentar={refetch} volver={{ a: "/siac", texto: t("Ver las páginas de la SIAC") }} />;
+  if (!p) return <EstadoDetalle error={error} reintentar={refetch} volver={{ a: "/siac", texto: t("Ver las páginas de SIAC") }} />;
   const consejo = p.seccion === "consejo";
   return (
     <>

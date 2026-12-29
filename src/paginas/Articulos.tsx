@@ -28,7 +28,7 @@ export default function Articulos() {
   });
   return (
     <>
-      <Titulo>{nombre || t("Artículos y webinars de la SIAC")}</Titulo>
+      <Titulo>{nombre || t("Artículos y webinars de SIAC")}</Titulo>
       <Encabezado titulo={nombre || t("Artículos y webinars")} imagen="/images/pulmon.webp">{t("Editoriales, guías, webinars y novedades de la Sociedad Interamericana de Cardiología y sus consejos.")}</Encabezado>
       <MarcoSiac>
         <div className="mb-8 flex flex-wrap gap-4">

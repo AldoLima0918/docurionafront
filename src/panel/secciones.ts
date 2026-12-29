@@ -92,7 +92,7 @@ export const SECCIONES: Seccion[] = [
     ],
   },
   {
-    ruta: "paginas", titulo: t("La SIAC"), nuevo: t("Nueva página"), singular: t("página"), principal: "titulo", publica: "/siac",
+    ruta: "paginas", titulo: t("SIAC"), nuevo: t("Nueva página"), singular: t("página"), principal: "titulo", publica: "/siac",
     descripcion: t("Historia, autoridades, consejos y demás páginas institucionales."), Icono: Files,
     grupos: [{ texto: t("Menú"), es: (d) => d.seccion === "menu" }, { texto: t("Consejos científicos"), es: (d) => d.seccion === "consejo" }],
     detalle: (d) => (d.autoridad as { titulo: string } | null)?.titulo || String(d.resumen || `/siac/${d.slug}`),
@@ -100,14 +100,14 @@ export const SECCIONES: Seccion[] = [
       { nombre: "titulo", etiqueta: t("Título"), tipo: "texto", obligatorio: true, max: 250, ancho: true },
       { nombre: "resumen", etiqueta: t("Bajada"), tipo: "parrafo", max: 500, ancho: true, ayuda: t("Opcional. Aparece debajo del título.") },
       { nombre: "bloques", etiqueta: t("Contenido de la página"), tipo: "bloques", inicial: [], ancho: true, ayuda: t("La página se arma con bloques. Abre uno para editarlo.") },
-      { lado: true, nombre: "seccion", etiqueta: t("Dónde aparece"), tipo: "opcion", inicial: "menu", opciones: [["menu", t("En el menú La SIAC")], ["consejo", t("En Consejos científicos")]] },
+      { lado: true, nombre: "seccion", etiqueta: t("Dónde aparece"), tipo: "opcion", inicial: "menu", opciones: [["menu", t("En el menú SIAC")], ["consejo", t("En Consejos científicos")]] },
       { lado: true, nombre: "id_imagen", etiqueta: t("Logo del consejo"), tipo: "imagen", si: (d) => d.seccion === "consejo" },
       { lado: true, nombre: "orden", etiqueta: t("Orden"), tipo: "numero", inicial: 200, ayuda: t("Los números menores aparecen primero.") },
     ],
   },
   {
     ruta: "articulos", titulo: t("Artículos SIAC"), nuevo: t("Nuevo artículo"), singular: t("artículo"), principal: "titulo", publica: "/siac/articulos",
-    descripcion: t("Editoriales, guías y webinars de la SIAC y de sus consejos."), Icono: FileText, grupos: [],
+    descripcion: t("Editoriales, guías y webinars de SIAC y de sus consejos."), Icono: FileText, grupos: [],
     detalle: (d) => [(d.temas as string[])[0], d.autor, fechaLarga(String(d.fecha))].filter(Boolean).join(" · "),
     campos: [
       { nombre: "titulo", etiqueta: t("Título"), tipo: "texto", obligatorio: true, max: 250, ancho: true },

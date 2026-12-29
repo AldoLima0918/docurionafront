@@ -21,7 +21,7 @@ export default function Calendario() {
   return (
     <>
       <Titulo>{t("Calendario científico")}</Titulo>
-      <Encabezado titulo={t("Calendario científico")} imagen="/images/congreso.webp">{t("Congresos, webinars y encuentros de la SIAC y sus sociedades.")}</Encabezado>
+      <Encabezado titulo={t("Calendario científico")} imagen="/images/congreso.webp">{t("Congresos, webinars y encuentros de SIAC y sus sociedades.")}</Encabezado>
       <MarcoSiac>
         <Filtro nombre={t("Eventos")} valor={vista} cambiar={setVista} opciones={[{ valor: "proximos", texto: t("Próximos") }, { valor: "pasados", texto: t("Realizados") }]} />
         {error && !data ? <div className="mt-8"><Fallo error={error} reintentar={refetch} /></div> : !data ? <Cargando /> : lista.length ? (
