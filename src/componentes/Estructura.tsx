@@ -83,9 +83,10 @@ function Pie() {
 }
 
 export function Estructura() {
-  const { isPending } = useQuery(consultaSitio);
+  const { isFetched } = useQuery(consultaSitio);
   const { pathname } = useLocation();
-  if (isPending) return <Cargando />;
+  // Solo espera el primer intento: si el servidor falla, cada reintento vuelve a «pendiente» y desmontar aquí crearía un bucle.
+  if (!isFetched) return <Cargando />;
   return (
     <div className="flex min-h-screen flex-col">
       {IDIOMAS.map((i) => <link key={i.codigo} rel="alternate" hrefLang={i.codigo} href={location.origin + rutaEn(i.codigo, pathname)} />)}
